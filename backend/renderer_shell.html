@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:20px;font:15px system-ui;color:#334155;background:#fff}*{box-sizing:border-box}svg{max-width:100%;height:auto}#root{min-height:300px;overflow:auto}canvas{max-width:100%}</style></head><body><div id="root"></div><script>
+'use strict';
+/*__RENDERER__*/
+const root=document.getElementById('root');
+window.addEventListener('message',event=>{
+ if(event.source!==parent||event.data?.type!=='structura-state')return;
+ try{
+  root.replaceChildren();render(root,event.data.state);
+  if(!root.textContent.trim()&&!root.querySelector('svg,canvas'))throw Error('The renderer produced an empty view.');
+  for(const label of event.data.visible||[]){if(!root.innerText.includes(label)&&![...root.querySelectorAll('svg text')].some(e=>e.textContent.includes(label)))throw Error('Missing visible label: '+label);}
+  parent.postMessage({type:'structura-rendered',step:event.data.step},'*');
+ }catch(e){root.textContent='This step could not be displayed.';parent.postMessage({type:'structura-render-error',step:event.data.step,error:String(e.message).slice(0,300)},'*');}
+});
+parent.postMessage({type:'structura-ready'},'*');
+</script></body></html>
